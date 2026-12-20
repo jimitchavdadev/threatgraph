@@ -1,0 +1,9 @@
+services:
+  postgres:
+    network_mode: host
+    command: ["postgres", "-p", "16103"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 16103 -U threatgraph -d threatgraph"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: threatgraph-postgres
+    environment:
+      POSTGRES_USER: threatgraph
+      POSTGRES_PASSWORD: threatgraph_dev_password
+      POSTGRES_DB: threatgraph
+    ports:
+      - "16103:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U threatgraph -d threatgraph"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
