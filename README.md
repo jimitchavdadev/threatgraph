@@ -209,3 +209,7 @@ Default local credentials: `analyst` / `AnalystPass#2026`.
 1. Create a feature branch from `dev`.
 2. Keep source files modular (`<= 200` lines) and add `pytest` / Playwright regression tests.
 3. Verify `pytest`, `npm run build`, and `npx playwright test` pass before opening a pull request.
+
+## License
+
+Copyright 2026 Jimit Chavda. Licensed under the [Apache License, Version 2.0](LICENSE).
