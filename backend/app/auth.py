@@ -8,7 +8,11 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
-SECRET_KEY = os.getenv("THREATGRAPH_JWT_SECRET", "threatgraph-local-dev-secret-change-me")
+SECRET_KEY = os.getenv("THREATGRAPH_JWT_SECRET") or ""
+if not SECRET_KEY:
+    if os.getenv("APP_ENV", "development").lower() == "production":
+        raise RuntimeError("THREATGRAPH_JWT_SECRET must be set in production")
+    SECRET_KEY = "threatgraph-local-dev-secret-change-me"
 TOKEN_TTL_SECONDS = 3600
 USERS = {
     "analyst": {"password": os.getenv("ANALYST_PASSWORD", "AnalystPass#2026"), "role": "ANALYST"},
