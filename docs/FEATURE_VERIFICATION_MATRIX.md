@@ -1,0 +1,10 @@
+# ThreatGraph — Feature Verification Matrix
+
+| Feature | Requirement | UI | Backend | Database | Tests | Verification | Result | Evidence | Remediation |
+|---|---|---|---|---|---|---|---|---|---|
+| Authentication & RBAC | Analyst/Admin login with JWT bearer protection | `LoginPanel.tsx` | `POST /api/auth/login`, `auth.py` | In-memory dev/env users | `test_threatgraph.py` | Unauth returns 401; login returns token | Pass | `test_threatgraph.py`, `threatgraph.spec.ts` | Added `auth.py` HMAC token auth & `LoginPanel.tsx` |
+| Health Check | DB-backed health status | N/A | `GET /api/health` | `SELECT 1` + `ThreatEvent.count()` | `test_threatgraph.py` | Live `curl` + TestClient | Pass | Returns 200 or 503 on DB failure | Added `SELECT 1` & 503 error handling |
+| IOC Ingestion & Correlation | Validate & persist IOC events; auto-open CRITICAL cases | `App.tsx` form (host, IOC, type, severity) | `POST /api/threat/events` | `ThreatEvent`, `InvestigationCase` | `test_threatgraph.py`, `threatgraph.spec.ts` | UI submit + reload persistence + 422 checks | Pass | E2E verified DB persistence | Added `Literal` enums, `max_length`, auto-case creation |
+| Graph Centrality & Clusters | Build NetworkX graph, sort by centrality, render nodes & edges | `App.tsx` nodes & edges lists | `GET /api/threat/overview`, `graph_engine.py` | `ThreatEvent` | `test_threatgraph.py` | Unit test + UI check | Pass | Nodes sorted descending by centrality | Fixed centrality sort, edge severity max, `total_events` |
+| Case Containment | Close OPEN cases with analyst notes | `App.tsx` case card + notes input | `POST /api/threat/cases/{id}/contain` | `InvestigationCase` | `test_threatgraph.py`, `threatgraph.spec.ts` | E2E containment + 404/409 API probes | Pass | Missing ID -> 404; duplicate -> 409 | Added 404/409 checks & notes input |
+| STIX 2.1 Export | Valid STIX 2.1 bundle with escaped patterns | `Export STIX 2.1` button | `GET /api/threat/stix-export` | `ThreatEvent` | `test_threatgraph.py` | Unit test checking UUIDv5, `pattern_type`, escaping | Pass | `test_threatgraph.py` | Fixed SDO fields, IOC-type patterns, quote escaping |
